@@ -73,7 +73,9 @@ class Selection(_Valued, _GenericOptionalSsvcObject, BaseModel):
     Other fields like name and description may be copied from the decision point, but are not required.
     """
 
-    model_config = ConfigDict(extra="forbid")
+    # validate_assignment so that code like `selection.values = [...]` gets the
+    # same checks as at init (a tuple of MinimalDecisionPointValue, at least one value)
+    model_config = ConfigDict(extra="forbid", validate_assignment=True)
 
     # _Versioned has a default value, but here we don't want to have a default
     version: VersionString
