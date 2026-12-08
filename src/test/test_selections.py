@@ -19,7 +19,7 @@
 
 import json
 import unittest
-from datetime import datetime
+from datetime import datetime, timezone
 
 from ssvc import selection
 from ssvc.selection import MinimalDecisionPointValue, SelectionList
@@ -42,7 +42,7 @@ class MyTestCase(unittest.TestCase):
         )
         self.selections = SelectionList(
             selections=[self.s1, self.s2],
-            timestamp=datetime.now(),
+            timestamp=datetime.now(timezone.utc),
             target_ids=["target_id_1", "target_id_2"],
         )
 
@@ -286,7 +286,7 @@ class MyTestCase(unittest.TestCase):
         # Test schema version is set automatically
         sel_list = SelectionList(
             selections=[self.s1],
-            timestamp=datetime.now(),
+            timestamp=datetime.now(timezone.utc),
         )
         self.assertEqual(sel_list.schemaVersion, selection.SCHEMA_VERSION)
 
@@ -296,7 +296,7 @@ class MyTestCase(unittest.TestCase):
         with self.assertRaises(ValueError):
             SelectionList(
                 selections=[self.s1],
-                timestamp=datetime.now(),
+                timestamp=datetime.now(timezone.utc),
                 target_ids=[],
             )
 
@@ -304,21 +304,21 @@ class MyTestCase(unittest.TestCase):
         with self.assertRaises(ValueError):
             SelectionList(
                 selections=[self.s1],
-                timestamp=datetime.now(),
+                timestamp=datetime.now(timezone.utc),
                 target_ids=None,
             )
 
         # absent target_ids leads to empty list
         sel_list = SelectionList(
             selections=[self.s1],
-            timestamp=datetime.now(),
+            timestamp=datetime.now(timezone.utc),
         )
         self.assertEqual(sel_list.target_ids, [])
 
         # Test valid target_ids
         sel_list_valid = SelectionList(
             selections=[self.s1],
-            timestamp=datetime.now(),
+            timestamp=datetime.now(timezone.utc),
             target_ids=["CVE-1900-0001"],
         )
         self.assertEqual(sel_list_valid.target_ids, ["CVE-1900-0001"])
@@ -327,7 +327,7 @@ class MyTestCase(unittest.TestCase):
         with self.assertRaises(ValueError):
             SelectionList(
                 selections=[self.s1],
-                timestamp=datetime.now(),
+                timestamp=datetime.now(timezone.utc),
                 target_ids=[123],  # Invalid: not a string
             )
 
@@ -335,7 +335,7 @@ class MyTestCase(unittest.TestCase):
         with self.assertRaises(ValueError):
             SelectionList(
                 selections=[self.s1],
-                timestamp=datetime.now(),
+                timestamp=datetime.now(timezone.utc),
                 # Invalid: due to duplicates
                 target_ids=["CVE-1900-1234", "CVE-1900-1234"],
             )
@@ -362,7 +362,7 @@ class MyTestCase(unittest.TestCase):
 
         sel_list = SelectionList(
             selections=[self.s1, self.s2],
-            timestamp=datetime.now(),
+            timestamp=datetime.now(timezone.utc),
             target_ids=["CVE-1900-0001"],
             decision_point_resources=[ref],
             references=[ref],
@@ -376,7 +376,7 @@ class MyTestCase(unittest.TestCase):
         # if decision_point_resources is not included, it should still validate.
         sel_list_no_dpr = SelectionList(
             selections=[self.s1, self.s2],
-            timestamp=datetime.now(),
+            timestamp=datetime.now(timezone.utc),
         )
         for attribute in [
             "decision_point_resources",
@@ -398,7 +398,7 @@ class MyTestCase(unittest.TestCase):
     def test_validation_when_empty_lists_provided(self):
         sel_list_no_dpr = SelectionList(
             selections=[self.s1, self.s2],
-            timestamp=datetime.now(),
+            timestamp=datetime.now(timezone.utc),
         )
         json_data = sel_list_no_dpr.model_dump_json(exclude_none=True)
 
@@ -463,14 +463,14 @@ class MyTestCase(unittest.TestCase):
         with self.assertRaises(ValueError):
             SelectionList(
                 selections=[],  # Empty selections should raise error
-                timestamp=datetime.now(),
+                timestamp=datetime.now(timezone.utc),
             )
 
     def test_model_dump_removes_required_field(self):
         """Test if a selections is dumped and breaks when items removed"""
         s = SelectionList(
             selections=[self.s1],
-            timestamp=datetime.now(),
+            timestamp=datetime.now(timezone.utc),
         )
         dumped = s.model_dump()
         with self.assertRaises(Exception):

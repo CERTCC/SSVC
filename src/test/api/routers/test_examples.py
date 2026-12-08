@@ -153,7 +153,7 @@ class MyTestCase(unittest.TestCase):
         sel_list = SelectionList(
             target_ids=["TK-421", "TK-710"],
             selections=sels,
-            timestamp=datetime.datetime.now(),
+            timestamp=datetime.datetime.now(datetime.timezone.utc),
             references=[
                 Reference(
                     uri="https://starwars.fandom.com/wiki/TK-421",
@@ -165,6 +165,29 @@ class MyTestCase(unittest.TestCase):
             "/examples/selection-lists", SelectionList, sel_list
         )
         # TODO test bad data
+
+    def test_post_selection_list_requires_timezone(self):
+        sel_list = SelectionList(
+            selections=[
+                Selection.from_decision_point(dp)
+                for dp in self.dt.decision_points.values()
+            ]
+        )
+        data = sel_list.model_dump(mode="json")
+        data["timestamp"] = "2026-12-08T12:30:00"
+        response = self.client.post("/examples/selection-lists", json=data)
+        self.assertEqual(response.status_code, 422)
+        self.assertTrue(
+            any(
+                error["loc"] == ["body", "timestamp"]
+                for error in response.json()["detail"]
+            )
+        )
+
+        data["timestamp"] = "2026-12-08T12:30:00+05:30"
+        response = self.client.post("/examples/selection-lists", json=data)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["timestamp"], data["timestamp"])
 
     def test_post_references(self):
         ref = Reference(

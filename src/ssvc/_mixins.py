@@ -253,6 +253,14 @@ class _Timestamped(BaseModel):
         examples=["2025-01-01T12:00:00Z", "2025-01-02T15:30:45-04:00"],
     )
 
+    @field_validator("timestamp")
+    @classmethod
+    def require_timezone(cls, value: datetime) -> datetime:
+        """Keep serialized timestamps valid RFC 3339 date-time values."""
+        if value.utcoffset() is None:
+            raise ValueError("timestamp must include a timezone offset")
+        return value
+
     # set the default value to the current time
     @model_validator(mode="before")
     def set_timestamp(cls, data):
