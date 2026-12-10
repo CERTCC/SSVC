@@ -19,7 +19,11 @@
 
 import json
 import unittest
+import warnings
 from datetime import datetime, timezone
+
+
+
 
 from ssvc import selection
 from ssvc.selection import MinimalDecisionPointValue, SelectionList
@@ -457,6 +461,29 @@ class MyTestCase(unittest.TestCase):
                 version="1.0.0",
                 values=[],  # Empty values should raise error
             )
+
+    def test_selection_values_assignment_is_validated(self):
+        """Assigning a list to values stores a tuple and serializes cleanly."""
+        self.s1.values = [self.s1.values[0]]
+        self.assertIsInstance(self.s1.values, tuple)
+        self.assertEqual(len(self.s1.values), 1)
+
+        # plain dicts are validated into MinimalDecisionPointValue objects
+        self.s1.values = [{"key": "value13"}]
+        self.assertIsInstance(self.s1.values[0], MinimalDecisionPointValue)
+
+        # serializing must not emit PydanticSerializationUnexpectedValue
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            self.s1.model_dump()
+            self.s1.model_dump_json()
+            self.selections.model_dump_json()
+
+    def test_selection_values_assignment_requires_one_value(self):
+        """Assigning an empty list to values is rejected like at init."""
+        with self.assertRaises(ValueError):
+            self.s1.values = []
+        self.assertEqual(len(self.s1.values), 2)
 
     def test_selection_list_minimum_selections(self):
         """Test that SelectionList requires at least one selection."""
