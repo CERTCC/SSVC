@@ -845,14 +845,14 @@ wheels = [
 
 [[package]]
 name = "mkdocs-print-site-plugin"
-version = "2.9"
+version = "3.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "mkdocs" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2f/20/21a0fcb3a9b631f7135227fd660fe38d7ebe293d7b763378a3dc4dbf7f87/mkdocs_print_site_plugin-2.9.tar.gz", hash = "sha256:fb7f749a73e606e97bec7f871d9fa55ea76ba6d806d7ce124c814ac2327f537a", size = 233307, upload-time = "2026-09-08T11:30:00.048Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1b/7c/46bd82b57bd6e5507b7c533486d4dc4b0c1528792ae94125cc89469a2035/mkdocs_print_site_plugin-3.0.1.tar.gz", hash = "sha256:c0ddabfd33141ac8debd0654227aab4faa1ba7c3fae23686e3d0f39fea731d68", size = 33684, upload-time = "2026-12-07T14:27:13.344Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5d/d6/c1a77877a1206fc164dfded3aa7e0232a9580816da517946509ff14e1945/mkdocs_print_site_plugin-2.9-py3-none-any.whl", hash = "sha256:bd26729160b5e2eec49f027448d1c54086f50b91ba5a0a5999d9d0e75938c345", size = 22165, upload-time = "2026-09-08T11:29:58.93Z" },
+    { url = "https://files.pythonhosted.org/packages/96/b7/512478643813e3c24aec5a65a3025ca0f93b4035f724246431be0da6068a/mkdocs_print_site_plugin-3.0.1-py3-none-any.whl", hash = "sha256:4ea46b3e2e80d1251a03d33f3599a8953f47896c7f7e7a8492253ee9b5452543", size = 22908, upload-time = "2026-12-07T14:27:11.801Z" },
 ]
 
 [[package]]
