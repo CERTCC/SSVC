@@ -20,7 +20,7 @@
  */
 
 /* SSVC code for graph building */
-const _version = "6.1.1"
+const _version = "6.1.2"
 const _tool = "Dryad SSVC Calculator "+_version
 var showFullTree = false;
 /* The registryurl is now relative to local folder using symlink for convenience*/
@@ -127,7 +127,7 @@ $(function () {
     }
     query = query || window.location.search || window.location.hash.substring(1);
     const urlParams = Object.fromEntries(new URLSearchParams(query));
-    const treeParam = urlParams.defaultTree || urlParams.displayTree || urlParams.display || urlParams.tree;
+    const treeParam = urlParams.tree || urlParams.defaultTree || urlParams.displayTree || urlParams.display;
     if (treeParam) displayTree = treeParam;
     $('#topalert').width($('main').width());
     window.onresize = function() { $('#topalert').width($('main').width())}
@@ -166,11 +166,8 @@ $(function () {
 			    for (const version in keyEntry.versions) {
 				const versionEntry = keyEntry.versions[version];
 				if (versionEntry.obj && versionEntry.obj.decision_points) {
-				    let mdata = {data : versionEntry.obj, displayname: versionEntry.obj.name + " (" + versionEntry.obj.version + ")"};
-				    if(versionEntry.obj.name.indexOf(displayTree) > -1) {
-					mdata['selected'] = true;
-					displayTreeObj = versionEntry.obj;
-				    }
+				    let mdata = {data : versionEntry.obj, displayname: versionEntry.obj.name + " (" + versionEntry.obj.version + ")",
+						 id: nsKey + ":" + key};
 				    SSVC.decision_trees.push(mdata);
 				}
 			    }
@@ -178,6 +175,13 @@ $(function () {
 		    }
 		}
 	    }
+	}
+	/* displayTree is namespace:KEY (last listed version), namespace:KEY:version, or part of a tree name */
+	let match = SSVC.decision_trees.findLastIndex(t => t.id === displayTree || t.id + ":" + t.data.version === displayTree);
+	if (match < 0) match = SSVC.decision_trees.findLastIndex(t => t.data.name.indexOf(displayTree) > -1);
+	if (match > -1) {
+	    SSVC.decision_trees[match].selected = true;
+	    displayTreeObj = SSVC.decision_trees[match].data;
 	}
 	if (!displayTreeObj) {
 	    if (SSVC.decision_trees.length === 0) {
@@ -554,6 +558,17 @@ function topalert(msg,level) {
     $('#topalert').html(msg).removeClass().addClass("alert alert-"+level,msg).fadeIn("fast",function() {
 	$(this).delay(2000).fadeOut("slow"); })
 }
+/* Write ?tree=<id> to the address bar (the embedding docs page's, when in an iframe),
+   so the URL links back to the selected tree */
+function update_tree_url(id) {
+    let win = window.top;
+    try { win.location.href; } catch (e) { win = window; } /* cross-origin parent */
+    const url = new URL(win.location.href);
+    ["tree", "defaultTree", "displayTree", "display"].forEach(k => url.searchParams.delete(k));
+    if (id) url.searchParams.set("tree", id);
+    url.search = url.searchParams.toString().replace(/%3A/gi, ":"); /* keep ":" readable */
+    win.history.replaceState(win.history.state, "", url);
+}
 function tree_process(w) {
     var ptree = $(w).val();
     if(!ptree)
@@ -567,6 +582,7 @@ function tree_process(w) {
 	    $('#dtreecsvload').click();
 	return;
     }
+    update_tree_url(SSVC.decision_trees[ptree]?.id);
     if(ptree.match(/^\d+$/)) {
         const index = parseInt(ptree);
         if( index in SSVC.decision_trees && SSVC.decision_trees[index].data) {
