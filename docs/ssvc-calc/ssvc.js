@@ -20,7 +20,7 @@
  */
 
 /* SSVC code for graph building */
-const _version = "6.1.1"
+const _version = "6.1.2"
 const _tool = "Dryad SSVC Calculator "+_version
 var showFullTree = false;
 /* The registryurl is now relative to local folder using symlink for convenience*/
