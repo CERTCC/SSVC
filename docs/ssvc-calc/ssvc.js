@@ -1628,6 +1628,12 @@ function draw_graph() {
 						       .attr({"id": "frbcbx","type": "checkbox"})
 						       .css({"width": "10px"}))
 		     .append($('<span>').html("Hide help text")));
+    $('#graph').append($('<button>')
+        .attr({type: "button", id: "copyimage", title: "Copy the decision tree as an image"})
+        .addClass("btn btn-sm btn-light border border-secondary")
+        .css({position: "absolute", top: "5px", right: "5px"})
+        .append($('<img>').attr({src: "icons8-copy-60.png", alt: ""}).css({width: "16px", "margin-right": "4px"}), "Copy")
+        .on("click", copy_tree_image));
     svg = d3.select("#graph").append("svg")
 	.attr("xmlns","http://www.w3.org/2000/svg")
 	.attr("preserveAspectRatio","none")
@@ -2922,6 +2928,49 @@ function make_png(nodownload,nextfun) {
     return url
 }
 
+/* Render the decision tree graph as a PNG blob */
+function tree_png() {
+    const svg = document.querySelector('#graph svg.mgraph');
+    if (!svg) return Promise.reject(new Error("no decision tree shown"));
+    const clone = svg.cloneNode(true);
+    /* Inline the computed styles: page stylesheets don't apply to the standalone image */
+    const props = ["fill", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "opacity",
+                   "font-family", "font-size", "font-weight", "display", "visibility"];
+    const copies = [clone, ...clone.querySelectorAll('*')];
+    [svg, ...svg.querySelectorAll('*')].forEach((el, i) => {
+        const style = getComputedStyle(el);
+        props.forEach(p => copies[i].style.setProperty(p, style.getPropertyValue(p)));
+    });
+    /* Fit the image to the drawing, which can extend past the svg element and ignores zoom */
+    const box = svg.getBBox(), margin = 20;
+    const width = box.width + 2 * margin, height = box.height + 2 * margin;
+    clone.setAttribute("viewBox", [box.x - margin, box.y - margin, width, height].join(" "));
+    clone.setAttribute("width", width);
+    clone.setAttribute("height", height);
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+            const scale = 2; /* sharper text when pasted */
+            const canvas = document.createElement("canvas");
+            canvas.width = width * scale;
+            canvas.height = height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "white";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(resolve, "image/png");
+        };
+        img.onerror = () => reject(new Error("could not render the tree"));
+        img.src = "data:image/svg+xml;charset=utf-8," +
+            encodeURIComponent(new XMLSerializer().serializeToString(clone));
+    });
+}
+function copy_tree_image() {
+    /* Pass the promise itself, so Safari still treats the write as part of the click */
+    navigator.clipboard.write([new ClipboardItem({ "image/png": tree_png() })])
+        .then(() => topalert("Decision tree copied to the clipboard as an image", "success"))
+        .catch(e => topalert("Could not copy the decision tree: " + e.message, "danger"));
+}
 function copym(containerid,ispurl) {
     var container = $(containerid)[0];
     if(!container)
