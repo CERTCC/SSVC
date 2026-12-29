@@ -967,6 +967,11 @@ function check_select(ev) {
 }
 function process_ssvc(ssvc, winput) {
     /* Assume flat SSVC namespace for now */
+    function same_value(a, b) {
+	/* Exploitation 1.1.0 renamed "PoC" to "Public PoC", CVE records still say "poc" */
+	const norm = v => v.toLowerCase().replace(/^public poc$/, "poc");
+	return norm(a) == norm(b);
+    }
     function set_ssvc(dpInput, ssvc) {
 	dpInput.setAttribute("public-update", ssvc.data.timestamp);
 	dpInput.setAttribute("public-provider", ssvc.provider);
@@ -1003,7 +1008,7 @@ function process_ssvc(ssvc, winput) {
 		dpInputs.forEach(function(dpInput) {
 		    dpInput.removeAttribute("public-update");
 		    selection.values.forEach(function(value) {
-			if(value.toLowerCase() == dpInput.value.toLowerCase()) 
+			if(same_value(value, dpInput.value)) 
 			    set_ssvc(dpInput, ssvc);
 		    });
 		    reset_dp(dpInput);
@@ -1025,11 +1030,11 @@ function process_ssvc(ssvc, winput) {
 		}		
 		if(Array.isArray(value)) {
 		    value.forEach(function(tvalue) {
-			if(tvalue.toLowerCase() == dpInput.value.toLowerCase()) 
+			if(same_value(tvalue, dpInput.value)) 
 			    set_ssvc(dpInput, ssvc);
 		    });
 		} else {
-		    if(value.toLowerCase() == dpInput.value.toLowerCase())
+		    if(same_value(value, dpInput.value))
 			set_ssvc(dpInput, ssvc);
 		}
 		reset_dp(dpInput);
